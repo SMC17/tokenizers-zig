@@ -33,7 +33,8 @@ jobs:
       - name: Frozen original WordPiece fixture
         run: python3 tools/check_wordpiece.py
       - name: Install pinned upstream oracle
-        run: python3 -m pip install --only-binary=:all: -r tools/requirements-oracle.txt
+        run: |
+          python3 -m pip install --only-binary=:all: -r tools/requirements-oracle.txt
       - name: Live upstream comparison and punctuation-table identity
         run: |
           python3 tools/check_wordpiece.py --live
