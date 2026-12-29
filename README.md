@@ -192,6 +192,7 @@ zig build test-fuzz                          # standalone fuzz (BERT/T5/TinyLlam
 zig build tokenize                          # build tokenize CLI (6 subcommands)
 zig build bench                             # synthetic encode throughput
 zig build bench-real-tinyllama              # real Llama tokenizer encode bench
+scripts/release_check.sh                    # ReleaseSafe tokenize + diff-dump for flake targets
 ```
 
 ## CLI (`tokenize`)

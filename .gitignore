@@ -1,4 +1,6 @@
 zig-out/
+dist/
+artifacts/
 .zig-cache/
 .venv/
 __pycache__/

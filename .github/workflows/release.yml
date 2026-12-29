@@ -1,0 +1,51 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 1
+      - uses: mlugg/setup-zig@v2
+        with:
+          version: 0.16.0
+      - name: Verify pinned Zig
+        run: |
+          zig version
+          test "$(zig version)" = "0.16.0"
+      - name: Release build and tests
+        run: bash scripts/release_check.sh
+      - name: Package release archives
+        run: |
+          set -euo pipefail
+          mkdir -p artifacts
+          for target in x86_64-linux aarch64-linux x86_64-macos aarch64-macos; do
+            tar -C "zig-out/release/${target}/bin" -czf "artifacts/tokenizers-zig-${target}.tar.gz" tokenize diff-dump
+          done
+          ls -l artifacts
+      - uses: actions/upload-artifact@v7
+        with:
+          name: tokenizers-zig-release
+          path: artifacts/*.tar.gz
+          if-no-files-found: error
+      - name: Publish GitHub release assets
+        if: startsWith(github.ref, 'refs/tags/')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          if gh release view "${GITHUB_REF_NAME}" >/dev/null 2>&1; then
+            gh release upload "${GITHUB_REF_NAME}" artifacts/*.tar.gz --clobber
+          else
+            gh release create "${GITHUB_REF_NAME}" artifacts/*.tar.gz --generate-notes --verify-tag
+          fi
