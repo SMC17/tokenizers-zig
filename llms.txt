@@ -1,6 +1,6 @@
 # tokenizers-zig (`SMC17/tokenizers-zig`)
 
-> HuggingFace tokenizer.json in Zig 0.16: BPE, WordPiece and Unigram, differential-tested against the Rust tokenizers.
+> HuggingFace tokenizer.json in Zig 0.17: BPE, WordPiece and Unigram, differential-tested against the Rust tokenizers.
 
 ## Repository & Docs
 - **Repository**: https://github.com/SMC17/tokenizers-zig

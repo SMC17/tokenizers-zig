@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased — Zig 0.17.1
+
+Pinned toolchain moved from Zig 0.16.0 to Zig 0.17.1. Build-system and
+language updates: `std.lang.Optimize` lowercase modes, `addPassthruArgs`,
+array `@splat` in place of `**`, and `Allocator.print` / `std.mem.print`.
+Local x86_64 Linux gate: 15/15 build steps, 168/198 tests passed, 30 skipped
+without real-model fixtures, WordPiece parity `rows=48`.
+
 ## 0.26.0 — 2026-05-22
 
 Property-based invariant fuzzer caught a real BPE+SP-marker bug.

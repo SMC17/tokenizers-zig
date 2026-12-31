@@ -1,4 +1,4 @@
-//! tokenizers-zig — Zig 0.16 tokenizers compatible with the
+//! tokenizers-zig — Zig 0.17 tokenizers compatible with the
 //! HuggingFace `tokenizer.json` format.
 //!
 //! v0.2 scope: BPE + ByteLevel (v0.0.1 — GPT-2 / Llama / Qwen / Mistral)
@@ -1603,21 +1603,21 @@ pub fn fromJsonWithOptions(
     // For each byte b ∈ 0..255, collect indices of added_tokens whose
     // content starts with that byte. Total storage = sum of lengths.
     var added_index_storage: []u32 = &[_]u32{};
-    var added_token_by_first_byte: [256][]const u32 = .{&[_]u32{}} ** 256;
+    var added_token_by_first_byte: [256][]const u32 = @splat(&.{});
     if (added_tokens.len > 0) {
-        var counts: [256]u32 = .{0} ** 256;
+        var counts: [256]u32 = @splat(0);
         for (added_tokens) |at| {
             if (at.content.len == 0) continue;
             counts[at.content[0]] += 1;
         }
         var total: u32 = 0;
-        var offsets: [256]u32 = .{0} ** 256;
+        var offsets: [256]u32 = @splat(0);
         for (counts, 0..) |c, b| {
             offsets[b] = total;
             total += c;
         }
         added_index_storage = try aa.alloc(u32, total);
-        var cursors: [256]u32 = .{0} ** 256;
+        var cursors: [256]u32 = @splat(0);
         for (added_tokens, 0..) |at, i| {
             if (at.content.len == 0) continue;
             const b = at.content[0];

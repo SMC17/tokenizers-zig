@@ -7,7 +7,7 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT"
 
-PINNED_ZIG="0.16.0"
+PINNED_ZIG="0.17.1"
 TARGETS=(
   x86_64-linux
   aarch64-linux

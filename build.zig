@@ -99,13 +99,13 @@ pub fn build(b: *std.Build) void {
         .root_module = tok_mod,
     });
 
-    if (optimize != .Debug) {
+    if (optimize != .debug) {
         tok_exe.root_module.strip = true;
     }
 
     b.installArtifact(tok_exe);
     const run_tok = b.addRunArtifact(tok_exe);
-    if (b.args) |args| run_tok.addArgs(args);
+    run_tok.addPassthruArgs();
     const tok_step = b.step("tokenize", "Tokenize text with a tokenizer.json");
     tok_step.dependOn(&run_tok.step);
 
@@ -113,7 +113,7 @@ pub fn build(b: *std.Build) void {
     const bench_mod = b.createModule(.{
         .root_source_file = b.path("bench/bench_encode.zig"),
         .target = target,
-        .optimize = .ReleaseFast,
+        .optimize = .fast,
     });
     bench_mod.addImport("tokenizers", mod);
     const bench_exe = b.addExecutable(.{
@@ -136,7 +136,7 @@ pub fn build(b: *std.Build) void {
         const bm = b.createModule(.{
             .root_source_file = b.path(bench_spec[0]),
             .target = target,
-            .optimize = .ReleaseFast,
+            .optimize = .fast,
         });
         bm.addImport("tokenizers", mod);
         const be = b.addExecutable(.{
@@ -164,7 +164,7 @@ pub fn build(b: *std.Build) void {
     b.installArtifact(diff_exe);
     const run_diff = b.addRunArtifact(diff_exe);
     run_diff.has_side_effects = true;
-    if (b.args) |args| run_diff.addArgs(args);
+    run_diff.addPassthruArgs();
     const diff_step = b.step("diff-dump", "Dump token IDs for a fixture+corpus (Zig side of differential test)");
     diff_step.dependOn(&run_diff.step);
 
@@ -173,7 +173,7 @@ pub fn build(b: *std.Build) void {
     const norm_mod = b.createModule(.{
         .root_source_file = b.path("bench/norm_dump.zig"),
         .target = target,
-        .optimize = .ReleaseFast,
+        .optimize = .fast,
     });
     norm_mod.addImport("tokenizers", mod);
     const norm_exe = b.addExecutable(.{
@@ -182,7 +182,7 @@ pub fn build(b: *std.Build) void {
     });
     const run_norm = b.addRunArtifact(norm_exe);
     run_norm.has_side_effects = true;
-    if (b.args) |args| run_norm.addArgs(args);
+    run_norm.addPassthruArgs();
     const norm_step = b.step("norm-dump", "Dump normalized text for a fixture+corpus (Zig side of normalizer-only diff)");
     norm_step.dependOn(&run_norm.step);
 }

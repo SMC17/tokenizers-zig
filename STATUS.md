@@ -1,4 +1,15 @@
-# Current acceptance — 12 November 2026
+# Current acceptance — 31 December 2026
+
+Zig 0.17.1 upgrade, x86_64 Linux: `zig build test --summary all` reports
+15/15 steps succeeded and 168/198 tests passed with 30 skipped because the
+real-model fixtures are absent. `scripts/release_check.sh` built tokenize and
+diff-dump for x86_64-linux, aarch64-linux, x86_64-macos and aarch64-macos.
+`python3 tools/check_wordpiece.py` printed `WORDPIECE_PARITY_OK rows=48`.
+These counts match the 0.16.0 baseline on the same machine. Float parse and
+format probes for representative Unigram scores were bit-identical across
+0.16.0 and 0.17.1; no test expectations were changed.
+
+# Historical acceptance — 12 November 2026
 
 The clean-source baseline passes 166/195 Zig tests with 29 real-fixture skips (fresh clone, macOS on Apple M2 Max, Zig 0.16.0, 2026-11-12).
 After the punctuation repair and two regressions: 166/195 pass, 29 skip.
@@ -408,7 +419,7 @@ Consumer Linux, ReleaseFast. Variance across machines and runs.
   fixture, same correctness. Published as README headline.
 - WordPiece and Unigram pass unit + synthetic-tokenizer.json tests but
   no real BERT-base / T5-base tokenizer.json has been exercised yet.
-- Pre-1.0 substrate per Zig 0.16 ecosystem convention. Claims stay below
+- Pre-1.0 substrate per Zig 0.17 ecosystem convention. Claims stay below
   release-readiness language.
 - Tested on x86_64-linux only.
 

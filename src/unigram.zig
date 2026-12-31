@@ -74,7 +74,7 @@ pub const Model = struct {
     /// representing `byte`, if present.
     fn byteTokenId(self: *const Model, byte: u8) ?u32 {
         var buf: [6]u8 = undefined;
-        const s = std.fmt.bufPrint(&buf, "<0x{X:0>2}>", .{byte}) catch return null;
+        const s = std.mem.print(&buf, "<0x{X:0>2}>", .{byte}) catch return null;
         return self.str_to_id.get(s);
     }
 
