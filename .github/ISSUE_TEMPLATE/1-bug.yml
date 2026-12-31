@@ -28,6 +28,6 @@ body:
     id: env
     attributes:
       label: Toolchain and machine
-      placeholder: "e.g. Zig 0.16.0, macOS 26 on Apple M2"
+      placeholder: "e.g. Zig 0.17.1, macOS 26 on Apple M2"
     validations:
       required: true

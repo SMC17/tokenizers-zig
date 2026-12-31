@@ -1,6 +1,6 @@
 # tokenizers-zig Agent Entry Point
 
-Zig 0.16 tokenizers compatible with HuggingFace `tokenizer.json`
+Zig 0.17 tokenizers compatible with HuggingFace `tokenizer.json`
 (BPE, WordPiece, Unigram families).
 
 ## Before you change anything

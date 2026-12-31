@@ -63,7 +63,7 @@ pub const Model = struct {
     /// representing `byte`, if present.
     fn byteTokenId(self: *const Model, byte: u8) ?u32 {
         var buf: [6]u8 = undefined;
-        const s = std.fmt.bufPrint(&buf, "<0x{X:0>2}>", .{byte}) catch return null;
+        const s = std.mem.print(&buf, "<0x{X:0>2}>", .{byte}) catch return null;
         return self.vocab.get(s);
     }
 
@@ -528,7 +528,7 @@ pub fn build(
     var merges = std.StringHashMap(u32).init(alloc);
     errdefer merges.deinit();
     for (merges_entries) |e| {
-        const key = try std.fmt.allocPrint(aa, "{s} {s}", .{ e.left, e.right });
+        const key = try aa.print("{s} {s}", .{ e.left, e.right });
         try merges.put(key, e.rank);
     }
 

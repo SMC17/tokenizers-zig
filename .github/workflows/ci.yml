@@ -15,7 +15,7 @@ jobs:
           fetch-depth: 1
       - uses: mlugg/setup-zig@v2
         with:
-          version: 0.16.0
+          version: 0.17.1
       - name: zig version
         run: zig version
       - name: zig build test

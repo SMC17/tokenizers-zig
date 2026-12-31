@@ -25,6 +25,6 @@ body:
     id: env
     attributes:
       label: Commit, toolchain, machine
-      placeholder: "e.g. 3f2a9c1, Zig 0.16.0 ReleaseFast, Ryzen 7950X Linux"
+      placeholder: "e.g. 3f2a9c1, Zig 0.17.1 ReleaseFast, Ryzen 7950X Linux"
     validations:
       required: true

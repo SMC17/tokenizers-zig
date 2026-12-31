@@ -119,7 +119,7 @@ test "ByteLevel — printable ASCII is identity" {
 }
 
 test "ByteLevel — table is a bijection over 256 bytes" {
-    var seen = [_]bool{false} ** 324; // up to U+0144
+    var seen: [324]bool = @splat(false); // up to U+0144
     for (byte_to_codepoint) |cp| {
         const idx: usize = @intCast(cp);
         try testing.expect(!seen[idx]);

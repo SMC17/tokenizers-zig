@@ -5,9 +5,9 @@
 [![CI](https://github.com/SMC17/tokenizers-zig/actions/workflows/ci.yml/badge.svg)](https://github.com/SMC17/tokenizers-zig/actions/workflows/ci.yml)
 [![Release](https://img.shields.io/github/v/release/SMC17/tokenizers-zig?sort=semver)](https://github.com/SMC17/tokenizers-zig/releases)
 [![License: AGPL-3.0-or-later](https://img.shields.io/badge/License-AGPL--3.0--or--later-blue.svg)](LICENSE)
-[![Zig](https://img.shields.io/badge/Zig-0.16-orange.svg)](https://ziglang.org/)
+[![Zig](https://img.shields.io/badge/Zig-0.17-orange.svg)](https://ziglang.org/)
 
-Zig 0.16 tokenizers compatible with the HuggingFace `tokenizer.json`
+Zig 0.17 tokenizers compatible with the HuggingFace `tokenizer.json`
 format. Covers BPE (GPT-2 / Llama / Qwen / Mistral), WordPiece (BERT /
 DistilBERT), and Unigram (T5 / mBART / XLM-R) model families.
 
@@ -27,7 +27,7 @@ python3 -m unittest discover -s tests -p test_diff_check.py
 python3 tools/check_wordpiece.py
 ```
 
-The current local gate passes 166 of 195 Zig tests; 29 real-model/fuzz tests
+The current local gate passes 168 of 198 Zig tests; 30 real-model/fuzz tests
 remain skipped because their separate fixtures are absent. Seven Python gate
 fault tests pass. The offline task checks exact token IDs against frozen
 reference output; optional live verification uses the pinned wheel and fetches
@@ -54,7 +54,7 @@ See the task contract for exact commands and source identities.
 ## Historical status and remaining model gaps
 
 **v0.27 — full pipeline, all three model families, 6-subcommand
-tokenize CLI, batch-with-types APIs, HF `Encoding` return fields, sub-token offsets, property-fuzz-tested. The current clean-source result is above; 29 real-model tests (BERT / T5 / TinyLlama) skip
+tokenize CLI, batch-with-types APIs, HF `Encoding` return fields, sub-token offsets, property-fuzz-tested. The current clean-source result is above; 30 real-model tests (BERT / T5 / TinyLlama / fuzz) skip
 because the HF `tokenizer.json` fixtures are not distributed here. To
 enable them, place the upstream `tokenizer.json` files in
 `tests/fixtures/` under the names the tests expect (e.g.
@@ -187,7 +187,7 @@ Same code works against BPE, WordPiece, or Unigram tokenizer.json —
 ## Build
 
 ```sh
-zig build test                              # 195 tests (29 skip without HF fixtures)
+zig build test                              # 198 tests (30 skip without HF fixtures)
 zig build test-fuzz                          # standalone fuzz (BERT/T5/TinyLlama × 200 random texts)
 zig build tokenize                          # build tokenize CLI (6 subcommands)
 zig build bench                             # synthetic encode throughput
@@ -223,7 +223,7 @@ AGPL-3.0-or-later. See `LICENSE`.
 
 ## Honest non-claims
 
-- **Pre-1.0 substrate** per the Zig 0.16 ecosystem convention. Claims stay
+- **Pre-1.0 substrate** per the Zig 0.17 ecosystem convention. Claims stay
   below release-readiness language until the language and stdlib hit 1.0.
 - **Special-token attributes are partially honoured.** `special:
   true/false` flag is used; `single_word`, `lstrip`, `rstrip`,
@@ -231,7 +231,7 @@ AGPL-3.0-or-later. See `LICENSE`.
 - **Regex / Split pre-tokenizers.** GPT-2 word-boundary splitting is
   partial — modern Llama/Qwen tokenizers work correctly; raw GPT-2 /
   RoBERTa may diverge from HF on long mixed-whitespace inputs.
-- **Tested on two platforms**: x86_64 Linux and macOS on Apple silicon (fresh clone, 2026-11-12), Zig 0.16.
+- **Tested on two platforms**: x86_64 Linux and macOS on Apple silicon (fresh clone, 2026-11-12), Zig 0.16. The 0.17.1 upgrade was re-checked on x86_64 Linux.
 - **Synthetic-fixture WordPiece bench.** The 5.3x ratio is measured
   against a 123-byte fixture; on longer documents the absolute ratio
   shifts because HF's fixed per-call overhead is amortised. Longer-input
@@ -245,8 +245,8 @@ AGPL-3.0-or-later. See `LICENSE`.
 ## Reproducible setup
 
 ```
-nix develop        # Zig 0.16.0 + jq + curl + gawk + python3(websockets)
-zig build test     # 195 tests; 166 pass without HF fixtures, 29 skip
+nix develop        # Zig 0.17.1 + jq + curl + gawk + python3(websockets)
+zig build test     # 198 tests; 168 pass without HF fixtures, 30 skip
 ```
 
 The repo's `flake.nix` pins exact dependency versions for `nix develop`.
