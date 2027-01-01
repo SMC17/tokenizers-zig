@@ -23,7 +23,7 @@ jobs:
         # intentionally NOT run in CI (require cargo + crates.io fetch
         # and aren't reproducible quickly). Run zig build test only.
         run: zig build test --summary all
-      - uses: actions/setup-python@v6
+      - uses: actions/setup-python@v7
         with:
           python-version: '3.12'
       - name: Differential gate refusal tests
