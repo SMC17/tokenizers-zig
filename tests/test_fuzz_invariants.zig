@@ -266,3 +266,148 @@ test "fuzz — sequential vs parallel batch identical (BERT, 50 batches)" {
         try checkBatchInvariants(&tok, alloc, texts_const);
     }
 }
+
+// ---------------------------------------------------------------------------
+// Offset-coverage property: for a single word, the token spans must cover it.
+//
+// The fuzz above checks that offsets stay inside the text and never move
+// backwards. It does not check that they cover the input: a span set that
+// collapsed to zero width, or that stopped short of the last byte, is still
+// monotone, still in bounds, and still decodes, so the checks above pass.
+//
+// This property is the relation a caller needs for highlighting and NER: the
+// spans, in order, begin at byte 0, leave no gap, and end at the last byte of
+// the input.
+//
+// Scope. This is a scoped property, not a universal one. It covers nonempty
+// ASCII words drawn from COVERAGE_WORDS and COVERAGE_ALPHABET, encoded with the
+// three pinned fixtures, in the configurations where preprocessing preserves
+// the byte span: BERT-uncased lowercasing over ASCII, T5's Precompiled
+// normalizer behaving as a no-op, and TinyLlama's synthetic metaspace marker
+// with offset tracking. It asserts coverage only, not precision, and says
+// nothing about multi-word input, non-ASCII input, or other tokenizer.json
+// configurations. ASCII whitespace is excluded because the WordPiece and
+// Unigram pipelines skip the whitespace between words on purpose; see the
+// "multi-word with punctuation tracking" test in src/root.zig.
+//
+// Spans are not required to be exactly adjacent. Byte-fallback tokens share
+// the enclosing codepoint's span (src/bpe.zig and src/unigram.zig both do
+// this, matching HuggingFace), so the relation asserted is coverage with no
+// gap rather than a strict partition.
+// ---------------------------------------------------------------------------
+
+const COVERAGE_WORDS = [_][]const u8{
+    "a",
+    "hello",
+    "Hello",
+    "unaffable",
+    "don't",
+    "x86_64",
+    "3.14159",
+    "!!!",
+    ",.;:",
+    "A1b2C3",
+    "the-quick-brown-fox",
+    "[]{}()",
+    "#$%&*+/<=>?@^_`|~",
+    // 124 characters: past WordPiece's max_input_chars_per_word (100), which
+    // turns the whole word into one unk whose span must still cover it.
+    "abcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrst",
+};
+
+const COVERAGE_ALPHABET =
+    "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789!#$%&()*+,-./:;=?@[]^_`{}~";
+
+fn randomWord(rng: *std.Random, buf: []u8) []const u8 {
+    const len = rng.intRangeAtMost(usize, 1, buf.len);
+    for (buf[0..len]) |*b| {
+        b.* = COVERAGE_ALPHABET[rng.intRangeAtMost(usize, 0, COVERAGE_ALPHABET.len - 1)];
+    }
+    return buf[0..len];
+}
+
+fn checkOffsetCoverage(tok: *tokenizers.Tokenizer, alloc: std.mem.Allocator, text: []const u8) !void {
+    const r = try tok.encodeWithOffsets(alloc, text);
+    defer r.deinit(alloc);
+
+    try std.testing.expectEqual(r.ids.len, r.offsets.len);
+    try std.testing.expect(r.ids.len > 0);
+
+    // The first token starts at the first byte.
+    try std.testing.expectEqual(@as(u32, 0), r.offsets[0].start);
+
+    var prev = r.offsets[0];
+    try std.testing.expect(prev.start <= prev.end);
+    for (r.offsets[1..]) |off| {
+        try std.testing.expect(off.start <= prev.end); // no gap
+        try std.testing.expect(off.end >= prev.end); // monotone
+        try std.testing.expect(off.start <= off.end);
+        prev = off;
+    }
+
+    // The last token ends at the last byte: the whole word is covered.
+    try std.testing.expectEqual(@as(u32, @intCast(text.len)), prev.end);
+}
+
+fn runCoverageProperty(tok: *tokenizers.Tokenizer, alloc: std.mem.Allocator, seed: u64, fixture: []const u8) !void {
+    for (COVERAGE_WORDS) |w| {
+        checkOffsetCoverage(tok, alloc, w) catch |err| {
+            std.debug.print("\ncoverage failure [{s}] fixed word: {s}\n", .{ fixture, w });
+            return err;
+        };
+    }
+
+    var prng = std.Random.DefaultPrng.init(seed);
+    var rng = prng.random();
+    var buf: [64]u8 = undefined;
+    var i: usize = 0;
+    while (i < N_ITERS_PER_FIXTURE) : (i += 1) {
+        const w = randomWord(&rng, &buf);
+        checkOffsetCoverage(tok, alloc, w) catch |err| {
+            std.debug.print("\ncoverage failure [{s}] word: {s}\n", .{ fixture, w });
+            return err;
+        };
+    }
+
+    std.debug.print("\ncoverage: checked {s} ({d} fixed words + {d} generated)\n", .{
+        fixture, COVERAGE_WORDS.len, N_ITERS_PER_FIXTURE,
+    });
+}
+
+test "property — token offsets cover a single word (BERT, T5, TinyLlama)" {
+    const alloc = std.testing.allocator;
+    const io = std.testing.io;
+    var fixtures_seen: usize = 0;
+
+    if (try loadTokenizer(alloc, io, "tests/fixtures/bert-base-uncased-tokenizer.json")) |t| {
+        var tok = t;
+        defer tok.deinit();
+        try runCoverageProperty(&tok, alloc, 0xC0FFEE01, "bert-base-uncased");
+        fixtures_seen += 1;
+    } else {
+        std.debug.print("\ncoverage: SKIPPED bert-base-uncased (fixture absent)\n", .{});
+    }
+
+    if (try loadTokenizerWithOptions(alloc, io, "tests/fixtures/t5-base-tokenizer.json", .{
+        .allow_unsupported_normalizer = true,
+    })) |t| {
+        var tok = t;
+        defer tok.deinit();
+        try runCoverageProperty(&tok, alloc, 0xC0FFEE02, "t5-base");
+        fixtures_seen += 1;
+    } else {
+        std.debug.print("\ncoverage: SKIPPED t5-base (fixture absent)\n", .{});
+    }
+
+    if (try loadTokenizer(alloc, io, "tests/fixtures/tokenizer.json")) |t| {
+        var tok = t;
+        defer tok.deinit();
+        try runCoverageProperty(&tok, alloc, 0xC0FFEE03, "tinyllama");
+        fixtures_seen += 1;
+    } else {
+        std.debug.print("\ncoverage: SKIPPED tinyllama (fixture absent)\n", .{});
+    }
+
+    std.debug.print("\ncoverage: {d} of 3 fixtures checked\n", .{fixtures_seen});
+    if (fixtures_seen == 0) return error.SkipZigTest;
+}
